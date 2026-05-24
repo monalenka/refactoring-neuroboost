@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+venv/
+.env
+
+temp_uploads/
+*.db
+
+app/models_data/*.pth
