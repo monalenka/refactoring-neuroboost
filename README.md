@@ -1,17 +1,132 @@
-# Neuroboost: приложение для увеличения разрешения и качества изображений с fine-tune на домене "фотографии кошек"
+# Neuroboost backend
 
-Как запустить и проверить бэкенд:
+The repository contains two backend variants:
 
-1. Установить зависимости
+- `backend/app`: Python/FastAPI test backend for direct `.pth` checks.
+- `backend/src`: Java/Spring Boot backend for the target ONNX architecture from `docs`.
 
-```
+## Python PTH Test Backend
+
+Use this variant to quickly test `realesrgan_cats_best.pth`.
+
+Install dependencies:
+
+```powershell
+cd backend
 pip install -r requirements.txt
 ```
 
-2. Скачать веса модели RealESRGAN по [ссылке](https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth) и положить в папку backend/models_data
+Run:
 
-3. Запустить и проверить доступность/работоспособность эндпоинта `/enhance` по ссылке `http://localhost:8000/docs`
+```powershell
+uvicorn main:app --reload --app-dir app
+```
 
+Open:
+
+```text
+http://127.0.0.1:8000/docs
+http://127.0.0.1:8000/health
 ```
-uvicorn main:app --reload
+
+Upload an image:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/enhance?model_id=cats-finetuned&outscale=4&max_size=800" `
+  -Method Post `
+  -Form @{
+    file = Get-Item "C:\path\to\cat.png"
+  } `
+  -OutFile "result.png"
 ```
+
+Expected PTH path:
+
+```text
+backend/models_data/realesrgan_cats_best.pth
+```
+
+Or set it explicitly:
+
+```powershell
+$env:CATS_MODEL_PATH="C:\Users\Lenovo\Downloads\realesrgan_cats_best.pth"
+uvicorn main:app --reload --app-dir app
+```
+
+## Java ONNX Backend
+
+Java/Spring Boot backend for image super-resolution according to the architecture in `docs`.
+
+## Requirements
+
+- JDK 17+
+- Maven 3.9+
+- ONNX model files in `backend/models_data`
+
+The fine-tuned PyTorch checkpoint `realesrgan_cats_best.pth` must be converted to ONNX before Java inference. The default path expected by the backend is:
+
+```text
+backend/models_data/realesrgan_cats_best.onnx
+```
+
+## Run
+
+```powershell
+cd backend
+mvn spring-boot:run
+```
+
+The API starts on:
+
+```text
+http://127.0.0.1:8000
+```
+
+## API
+
+Health and model registry:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+Invoke-RestMethod http://127.0.0.1:8000/models
+```
+
+Upload an image for asynchronous processing:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/upload" `
+  -Method Post `
+  -Form @{
+    model_id = "cats-finetuned"
+    file = Get-Item "C:\path\to\cat.png"
+  }
+```
+
+Check task status:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/status/<taskId>
+```
+
+Download result:
+
+```powershell
+Invoke-WebRequest `
+  -Uri "http://127.0.0.1:8000/download/<taskId>" `
+  -OutFile "result.png"
+```
+
+## Models
+
+Model paths are configured in:
+
+```text
+backend/src/main/resources/application.yml
+```
+
+Default models:
+
+- `baseline`: `backend/models_data/RealESRGAN_x4plus.onnx`
+- `cats-finetuned`: `backend/models_data/realesrgan_cats_best.onnx`

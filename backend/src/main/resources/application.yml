@@ -1,0 +1,21 @@
+server:
+  port: 8000
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+neuroboost:
+  storage-dir: storage
+  max-image-size-px: 2048
+  models:
+    baseline:
+      name: Universal Real-ESRGAN
+      path: models_data/RealESRGAN_x4plus.onnx
+      description: Original Real-ESRGAN model for general images
+    cats-finetuned:
+      name: Fine-tuned on Cats
+      path: models_data/realesrgan_cats_best.onnx
+      description: Real-ESRGAN model fine-tuned for cat photos

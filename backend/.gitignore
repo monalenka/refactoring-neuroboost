@@ -3,7 +3,11 @@ __pycache__/
 venv/
 .env
 
+target/
+storage/
 temp_uploads/
 *.db
+*.log
 
-app/models_data/*.pth
+models_data/*.pth
+models_data/*.onnx
