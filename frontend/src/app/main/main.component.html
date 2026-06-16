@@ -1,0 +1,46 @@
+<div class="container">
+    <div class="header">
+        <h1>AI Super‑Resolution</h1>
+        <button (click)="logout()" class="logout-btn">Выйти</button>
+    </div>
+
+    <div class="content">
+        <div class="upload-panel">
+            <h2>Улучшить изображение</h2>
+            <div class="model-selector">
+                <label>Модель:</label>
+                <select [(ngModel)]="selectedModel">
+                    <option value="baseline">Universal</option>
+                    <option value="cats-finetuned">Cats Fine‑tuned</option>
+                </select>
+            </div>
+            <div class="file-input">
+                <input type="file" (change)="onFileSelected($event)" accept="image/jpeg,image/png,image/webp">
+            </div>
+            <button (click)="onUpload()" [disabled]="!selectedFile || loading" class="upload-btn">
+                {{ loading ? 'Обработка...' : 'Улучшить' }}
+            </button>
+            <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+            <div *ngIf="resultImageUrl" class="result">
+                <h3>Результат:</h3>
+                <img [src]="resultImageUrl" alt="Enhanced image" class="result-img">
+                <a [href]="resultImageUrl" download="enhanced.png" class="download-link">Скачать</a>
+            </div>
+        </div>
+
+        <div class="history-panel">
+            <h2>История операций</h2>
+            <ul class="history-list">
+                <li *ngFor="let item of history">
+                    <div class="history-item">
+                        <span class="filename">{{ item.filename }}</span>
+                        <span class="model">{{ item.model }}</span>
+                        <span class="date">{{ item.date | date:'short' }}</span>
+                        <a *ngIf="item.resultUrl" [href]="item.resultUrl" download class="download-history">Скачать</a>
+                    </div>
+                </li>
+            </ul>
+            <div *ngIf="history.length === 0" class="empty-history">Пока нет операций</div>
+        </div>
+    </div>
+</div>
