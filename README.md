@@ -58,6 +58,27 @@ uvicorn main:app --reload --app-dir app
 
 Java/Spring Boot backend for image super-resolution according to the architecture in `docs`.
 
+
+## Frontend (Angular)
+
+Install dependencies:  
+```
+cd frontend
+npm install
+```
+
+Run dev server:  
+```powershell
+ng serve
+```
+
+Open `http://localhost:4200`. Backend must be running on `http://localhost:8000`.
+
+Build for production: `ng build`
+
+For full stack: start backend first (see above), then `ng serve`.
+
+
 ## Requirements
 
 - JDK 17+
