@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f7fbff;
+  --bg-blue: #eef6ff;
+  --primary: #9cc2ff;
+  --primary-dark: #6e9fff;
+  --primary-deep: #3f73d8;
+  --text: #1f3654;
+  --muted: #66788f;
+  --border: #d7e7ff;
+  --white: #ffffff;
+  --danger: #ff7a9a;
+  --success: #67d6a3;
+  --shadow: 0 24px 70px rgba(85, 132, 210, 0.18);
+  --radius-xl: 32px;
+  --radius-md: 18px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: clamp(14px, 1vw, 16px);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Raleway', Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      color-mix(in srgb, var(--primary) 90%, white) 0%,
+      transparent 40%
+    ),
+
+    radial-gradient(
+      circle at 90% 20%,
+      color-mix(in srgb, var(--primary-dark) 65%, white) 0%,
+      transparent 35%
+    ),
+
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--primary) 45%, white),
+      color-mix(in srgb, var(--primary) 70%, white)
+    );
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  body {
+   background:
+      linear-gradient(
+        180deg,
+        #d8ebff 0%,
+        #c6dfff 50%,
+        #b8d5ff 100%
+      );
+  }
+}

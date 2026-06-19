@@ -1,46 +1,231 @@
-<div class="container">
-    <div class="header">
-        <h1>AI Super‑Resolution</h1>
-        <button (click)="logout()" class="logout-btn">Выйти</button>
+<div class="app-page">
+  <header class="app-header">
+    <div class="logo">
+      <img src="/icons/cat.svg" alt="AI Super Resolution" />
+
+      <div class="logo-text">
+        <span class="logo-title">AI Super Resolution</span>
+      </div>
     </div>
 
-    <div class="content">
-        <div class="upload-panel">
-            <h2>Улучшить изображение</h2>
-            <div class="model-selector">
-                <label>Модель:</label>
-                <select [(ngModel)]="selectedModel">
-                    <option value="baseline">Universal</option>
-                    <option value="cats-finetuned">Cats Fine‑tuned</option>
-                </select>
-            </div>
-            <div class="file-input">
-                <input type="file" (change)="onFileSelected($event)" accept="image/jpeg,image/png,image/webp">
-            </div>
-            <button (click)="onUpload()" [disabled]="!selectedFile || loading" class="upload-btn">
-                {{ loading ? 'Обработка...' : 'Улучшить' }}
+    <button type="button" (click)="logout()" class="logout-btn">
+      Выйти
+    </button>
+  </header>
+
+  <main class="main-layout">
+    <section class="hero">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Улучшайте изображения с помощью AI
+        </h1>
+
+        <p class="hero-text">
+          Загрузите изображение, выберите модель и получите улучшенную версию
+          с более высоким качеством и детализацией.
+        </p>
+      </div>
+    </section>
+
+    <section class="work-card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">
+            Загрузка изображения
+          </h2>
+
+          <p class="section-description">
+            Поддерживаются JPG, PNG и WebP. После загрузки изображение можно
+            отправить на обработку.
+          </p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="field-label">
+            Модель обработки
+          </label>
+
+          <div class="custom-select" [class.open]="isModelDropdownOpen">
+            <button
+              type="button"
+              class="custom-select-trigger"
+              (click)="toggleModelDropdown()"
+            >
+              <span class="custom-select-current">
+                <strong>{{ selectedModelLabel }}</strong>
+                <small>{{ selectedModelDescription }}</small>
+              </span>
+
+              <img
+                [src]="isModelDropdownOpen
+                  ? '/icons/alt-arrow-up.svg'
+                  : '/icons/alt-arrow-down.svg'"
+                alt=""
+                class="custom-select-arrow"
+              />
             </button>
-            <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
-            <div *ngIf="resultImageUrl" class="result">
-                <h3>Результат:</h3>
-                <img [src]="resultImageUrl" alt="Enhanced image" class="result-img">
-                <a [href]="resultImageUrl" download="enhanced.png" class="download-link">Скачать</a>
+
+            <div *ngIf="isModelDropdownOpen" class="custom-select-menu">
+              <button
+                *ngFor="let model of models"
+                type="button"
+                class="custom-select-option"
+                [class.active]="selectedModel === model.value"
+                (click)="selectModel(model.value)"
+              >
+                <span class="custom-select-option-text">
+                  <strong>{{ model.label }}</strong>
+                  <small>{{ model.description }}</small>
+                </span>
+
+                <img
+                  *ngIf="selectedModel === model.value"
+                  src="/icons/unread.svg"
+                  alt=""
+                  class="option-check"
+                />
+              </button>
             </div>
+          </div>
         </div>
 
-        <div class="history-panel">
-            <h2>История операций</h2>
-            <ul class="history-list">
-                <li *ngFor="let item of history">
-                    <div class="history-item">
-                        <span class="filename">{{ item.filename }}</span>
-                        <span class="model">{{ item.model }}</span>
-                        <span class="date">{{ item.date | date:'short' }}</span>
-                        <a *ngIf="item.resultUrl" [href]="item.resultUrl" download class="download-history">Скачать</a>
-                    </div>
-                </li>
-            </ul>
-            <div *ngIf="history.length === 0" class="empty-history">Пока нет операций</div>
+        <div class="form-field">
+          <label class="field-label">
+            Изображение
+          </label>
+
+          <label class="upload-zone">
+            <input
+              type="file"
+              (change)="onFileSelected($event)"
+              accept="image/jpeg,image/png,image/webp"
+            />
+
+            <img src="/icons/gallery-add.svg" alt="" class="upload-icon" />
+
+            <span class="upload-text">
+              {{ selectedFile ? 'Выбрать другое изображение' : 'Загрузить изображение' }}
+            </span>
+          </label>
+
+          <div *ngIf="selectedFile" class="selected-file-card">
+            <img
+              *ngIf="selectedImageUrl"
+              [src]="selectedImageUrl"
+              alt="Выбранное изображение"
+              class="selected-file-preview"
+            />
+
+            <div class="selected-file-info">
+              <span class="selected-file-label">
+                Выбранный файл
+              </span>
+
+              <span class="selected-file-name">
+                {{ selectedFile.name }}
+              </span>
+            </div>
+
+            <img
+              src="/icons/gallery-check.svg"
+              alt=""
+              class="selected-file-check"
+            />
+          </div>
         </div>
-    </div>
+
+        <div class="actions">
+          <button
+            type="button"
+            (click)="onUpload()"
+            [disabled]="!selectedFile || loading"
+            class="primary-btn"
+          >
+            {{ loading ? 'Обработка...' : 'Улучшить изображение' }}
+          </button>
+        </div>
+
+        <div *ngIf="loading" class="status loading">
+          Изображение обрабатывается...
+        </div>
+
+        <div *ngIf="errorMessage" class="status error">
+          <img src="/icons/gallery-remove.svg" alt="" />
+          {{ errorMessage }}
+        </div>
+      </div>
+
+      <div *ngIf="resultImageUrl" class="preview-grid">
+        <div class="preview-card">
+          <div class="preview-header">
+            <h3 class="preview-title">
+              Результат
+            </h3>
+          </div>
+
+          <img
+            [src]="resultImageUrl"
+            alt="Enhanced image"
+            class="preview-image"
+          />
+        </div>
+      </div>
+
+      <div *ngIf="resultImageUrl" class="actions result-actions">
+        <a
+          [href]="resultImageUrl"
+          download="enhanced.png"
+          class="primary-btn"
+        >
+          <img src="/icons/gallery-download.svg" alt="" class="btn-icon" />
+          Скачать результат
+        </a>
+      </div>
+    </section>
+
+    <section class="work-card history-block">
+      <div class="section-header">
+        <div>
+          <h2 class="history-title">
+            История операций
+          </h2>
+
+          <p class="section-description">
+            Здесь будут отображаться последние обработанные изображения.
+          </p>
+        </div>
+      </div>
+
+      <div *ngIf="history.length === 0" class="empty-state">
+        Пока нет операций
+      </div>
+
+      <div *ngIf="history.length > 0" class="history-list">
+        <div *ngFor="let item of history" class="history-item">
+          <img [src]="item.resultUrl" alt="" class="history-image" />
+
+          <div>
+            <p class="history-name">
+              {{ item.filename }}
+            </p>
+
+            <p class="history-meta">
+              {{ item.model }} · {{ item.date | date:'short' }}
+            </p>
+          </div>
+
+          <a
+            *ngIf="item.resultUrl"
+            [href]="item.resultUrl"
+            download
+            class="history-status"
+          >
+            Скачать
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
