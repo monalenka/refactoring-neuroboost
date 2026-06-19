@@ -2,6 +2,7 @@ import io
 from functools import lru_cache
 
 import numpy as np
+import onnxruntime as ort
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
@@ -10,7 +11,7 @@ from PIL import Image
 from config import MAX_IMAGE_SIZE_PX, MODELS
 
 
-app = FastAPI(title="Neuroboost PTH Test Backend", version="0.1.0")
+app = FastAPI(title="Neuroboost ONNX Backend", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -49,40 +50,36 @@ def _resize_for_test(img: Image.Image, max_size: int) -> Image.Image:
 
 
 @lru_cache(maxsize=len(MODELS))
-def _get_upsampler(model_id: str):
+def _get_session(model_id: str):
     if model_id not in MODELS:
         raise HTTPException(404, f"Unknown model_id: {model_id}")
 
     model_path = MODELS[model_id]["path"]
     if not model_path.exists():
-        raise HTTPException(503, f"Model weights not found: {model_path}")
+        raise HTTPException(503, f"ONNX model not found: {model_path}")
 
     try:
-        import torch
-        from basicsr.archs.rrdbnet_arch import RRDBNet
-        from realesrgan import RealESRGANer
+        session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
     except Exception as exc:
-        raise HTTPException(503, f"ML dependencies are not available: {exc}") from exc
+        raise HTTPException(503, f"Cannot load ONNX model: {exc}") from exc
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    network = RRDBNet(
-        num_in_ch=3,
-        num_out_ch=3,
-        num_feat=64,
-        num_block=23,
-        num_grow_ch=32,
-        scale=4,
-    )
+    return session
 
-    return RealESRGANer(
-        scale=4,
-        model_path=str(model_path),
-        model=network,
-        tile=0,
-        tile_pad=10,
-        pre_pad=0,
-        device=device,
-    )
+
+def _preprocess(img: Image.Image) -> np.ndarray:
+    data = np.asarray(img, dtype=np.float32) / 255.0
+    return np.transpose(data, (2, 0, 1))[None, ...]
+
+
+def _postprocess(output: np.ndarray) -> Image.Image:
+    if output.ndim != 4 or output.shape[0] != 1 or output.shape[1] != 3:
+        raise HTTPException(500, f"Unexpected ONNX output shape: {list(output.shape)}")
+
+    data = output[0]
+    data = np.transpose(data, (1, 2, 0))
+    data = np.clip(data, 0.0, 1.0)
+    data = (data * 255.0).round().astype(np.uint8)
+    return Image.fromarray(data, mode="RGB")
 
 
 @app.get("/health")
@@ -107,21 +104,25 @@ async def enhance(
 ):
     if file.content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise HTTPException(400, "Unsupported file format. Use JPEG, PNG or WebP.")
+    if outscale != 4.0:
+        raise HTTPException(400, "ONNX Real-ESRGAN export supports only fixed outscale=4.")
 
-    upsampler = _get_upsampler(model_id)
+    session = _get_session(model_id)
     contents = await file.read()
     if not contents:
         raise HTTPException(400, "Empty file")
 
     img = _resize_for_test(_load_image(contents), max_size)
-    img_np = np.array(img)
+    input_tensor = _preprocess(img)
 
     try:
-        output_np, _ = upsampler.enhance(img_np, outscale=outscale)
+        input_name = session.get_inputs()[0].name
+        output_name = session.get_outputs()[0].name
+        output_np = session.run([output_name], {input_name: input_tensor})[0]
     except Exception as exc:
         raise HTTPException(500, f"Enhancement failed: {exc}") from exc
 
-    output_img = Image.fromarray(output_np)
+    output_img = _postprocess(output_np)
     buf = io.BytesIO()
     output_img.save(buf, format="PNG")
     buf.seek(0)

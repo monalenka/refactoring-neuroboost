@@ -2,12 +2,12 @@
 
 The repository contains two backend variants:
 
-- `backend/app`: Python/FastAPI test backend for direct `.pth` checks.
+- `backend/app`: Python/FastAPI backend using ONNX Runtime.
 - `backend/src`: Java/Spring Boot backend for the target ONNX architecture from `docs`.
 
-## Python PTH Test Backend
+## Python ONNX Backend
 
-Use this variant to quickly test `realesrgan_cats_best.pth`.
+Use this variant to run the exported `realesrgan_cats_best.onnx` model.
 
 Install dependencies:
 
@@ -41,16 +41,16 @@ Invoke-RestMethod `
   -OutFile "result.png"
 ```
 
-Expected PTH path:
+Expected ONNX path:
 
 ```text
-backend/models_data/realesrgan_cats_best.pth
+backend/models_data/realesrgan_cats_best.onnx
 ```
 
 Or set it explicitly:
 
 ```powershell
-$env:CATS_MODEL_PATH="C:\Users\Lenovo\Downloads\realesrgan_cats_best.pth"
+$env:CATS_MODEL_PATH="C:\Users\Lenovo\Desktop\тгу\OPPPO\neuroboost\backend\models_data\realesrgan_cats_best.onnx"
 uvicorn main:app --reload --app-dir app
 ```
 
@@ -85,7 +85,7 @@ For full stack: start backend first (see above), then `ng serve`.
 - Maven 3.9+
 - ONNX model files in `backend/models_data`
 
-The fine-tuned PyTorch checkpoint `realesrgan_cats_best.pth` must be converted to ONNX before Java inference. The default path expected by the backend is:
+The fine-tuned PyTorch checkpoint `realesrgan_cats_best.pth` must be converted to ONNX before ONNX Runtime inference. The default path expected by the backend is:
 
 ```text
 backend/models_data/realesrgan_cats_best.onnx
