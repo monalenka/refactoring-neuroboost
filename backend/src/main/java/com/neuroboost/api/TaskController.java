@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = "*")
 public class TaskController {
 
     private final TaskOrchestrator taskOrchestrator;

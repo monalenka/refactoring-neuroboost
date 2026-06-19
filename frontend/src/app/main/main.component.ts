@@ -1,8 +1,11 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../api.service';
 import { CompareSliderComponent } from '../compare-slider/compare-slider.component';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-main',
@@ -11,7 +14,7 @@ import { CompareSliderComponent } from '../compare-slider/compare-slider.compone
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css']
 })
-export class MainComponent {
+export class MainComponent implements OnInit {
   selectedModel = 'baseline';
   selectedFile: File | null = null;
   selectedImageUrl: string | null = null;
@@ -29,8 +32,10 @@ export class MainComponent {
 
   constructor(
     private api: ApiService,
-    private cdr: ChangeDetectorRef
-  ) { }
+    private cdr: ChangeDetectorRef,
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   get selectedModelLabel(): string {
     return this.models.find(m => m.value === this.selectedModel)?.label || 'Universal';
@@ -58,6 +63,11 @@ export class MainComponent {
     this.resultImageUrl = null;
     if (this.selectedImageUrl) URL.revokeObjectURL(this.selectedImageUrl);
     this.selectedImageUrl = URL.createObjectURL(file);
+    this.cdr.detectChanges();
+  }
+
+  async ngOnInit(): Promise<void> {
+    await this.loadHistory();
     this.cdr.detectChanges();
   }
 
@@ -97,7 +107,6 @@ export class MainComponent {
     });
   }
 
-
   async onUpload(): Promise<void> {
     if (!this.selectedFile) {
       this.errorMessage = 'Выберите файл';
@@ -112,7 +121,8 @@ export class MainComponent {
 
     try {
       const resizedFile = await this.resizeImage(this.selectedFile, 800);
-      const taskId = await this.api.upload(resizedFile, this.selectedModel);
+      const response = await firstValueFrom(this.api.upload(resizedFile, this.selectedModel));
+      const taskId = response.taskId;
       this.currentTaskId = taskId;
       console.log('Task ID:', taskId);
 
@@ -123,7 +133,7 @@ export class MainComponent {
 
       while (attempts < maxAttempts) {
         attempts++;
-        statusData = await this.api.getStatus(taskId);
+        statusData = await firstValueFrom(this.api.getStatus(taskId));
         console.log(`Attempt ${attempts}: status =`, statusData.status);
 
         if (statusData.status === 'DONE') break;
@@ -137,16 +147,17 @@ export class MainComponent {
         throw new Error('Timeout waiting for processing');
       }
 
-      const blob = await this.api.download(taskId);
+      const blob = await firstValueFrom(this.api.download(taskId));
       const url = URL.createObjectURL(blob);
       this.resultImageUrl = url;
 
+      // Добавляем запись в историю с реальным taskId и локальным url
       this.history.unshift({
-        id: Date.now().toString(),
+        id: taskId,
         filename: this.selectedFile!.name,
         model: this.selectedModelLabel,
         date: new Date(),
-        resultUrl: url
+        resultUrl: url  // для текущего сеанса
       });
 
     } catch (err: any) {
@@ -158,11 +169,46 @@ export class MainComponent {
     }
   }
 
+  async loadHistory(): Promise<void> {
+    try {
+      const historyData = await firstValueFrom(this.api.getHistory());
+      this.history = historyData.map((item: any) => ({
+        id: item.taskId || item.id,
+        filename: item.inputPath?.split('/').pop() || 'image',
+        model: item.modelId,
+        date: new Date(item.createdAt),
+        resultUrl: null  // без локального blob, скачивание через метод
+      }));
+    } catch (err) {
+      console.error('Failed to load history:', err);
+    }
+  }
+
+  // Новый метод для скачивания из истории
+  async downloadHistoryItem(taskId: string): Promise<void> {
+    try {
+      const blob = await firstValueFrom(this.api.download(taskId));
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `enhanced_${taskId}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Download failed:', err);
+      this.errorMessage = 'Не удалось скачать изображение';
+      this.cdr.detectChanges();
+    }
+  }
+
   private sleep(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
   logout(): void {
+    this.authService.logout();
     this.history = [];
     this.resultImageUrl = null;
     this.selectedFile = null;
@@ -170,6 +216,6 @@ export class MainComponent {
     this.selectedImageUrl = null;
     this.currentTaskId = null;
     this.cdr.detectChanges();
-    alert('Выход (заглушка)');
+    this.router.navigate(['/login']);
   }
 }

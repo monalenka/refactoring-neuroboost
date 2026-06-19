@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -11,21 +12,28 @@ import { Router, RouterModule } from '@angular/router';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  email = '';
+  username = '';
   password = '';
   errorMessage = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   login(): void {
-    if (!this.email || !this.password) {
-      this.errorMessage = 'Введите email и пароль';
+    if (!this.username || !this.password) {
+      this.errorMessage = 'Введите имя пользователя и пароль';
       return;
     }
 
-    localStorage.setItem('isAuth', 'true');
-    localStorage.setItem('userEmail', this.email);
-
-    this.router.navigate(['/app']);
+    this.authService.login(this.username, this.password).subscribe({
+      next: () => {
+        this.router.navigate(['/app']);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.error || 'Ошибка входа';
+      }
+    });
   }
 }

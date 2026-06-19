@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-register',
@@ -11,29 +12,33 @@ import { Router, RouterModule } from '@angular/router';
   styleUrls: ['./register.component.css']
 })
 export class RegisterComponent {
-  name = '';
-  email = '';
+  username = '';
   password = '';
   confirmPassword = '';
   errorMessage = '';
 
-  constructor(private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   register(): void {
-    if (!this.name || !this.email || !this.password || !this.confirmPassword) {
+    if (!this.username || !this.password || !this.confirmPassword) {
       this.errorMessage = 'Заполните все поля';
       return;
     }
-
     if (this.password !== this.confirmPassword) {
       this.errorMessage = 'Пароли не совпадают';
       return;
     }
 
-    localStorage.setItem('isAuth', 'true');
-    localStorage.setItem('userName', this.name);
-    localStorage.setItem('userEmail', this.email);
-
-    this.router.navigate(['/app']);
+    this.authService.register(this.username, this.password).subscribe({
+      next: () => {
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.errorMessage = err.error?.error || 'Ошибка регистрации';
+      }
+    });
   }
 }

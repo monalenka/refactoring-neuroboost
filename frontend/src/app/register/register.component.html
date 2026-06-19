@@ -14,22 +14,12 @@
 
     <form (ngSubmit)="register()" class="auth-form">
       <label>
-        Имя
+        Имя пользователя
         <input
           type="text"
-          name="name"
-          [(ngModel)]="name"
-          placeholder="Ваше имя"
-        />
-      </label>
-
-      <label>
-        Email
-        <input
-          type="email"
-          name="email"
-          [(ngModel)]="email"
-          placeholder="example@mail.com"
+          name="username"
+          [(ngModel)]="username"
+          placeholder="Введите имя пользователя"
         />
       </label>
 

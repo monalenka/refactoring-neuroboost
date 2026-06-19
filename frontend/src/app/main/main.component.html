@@ -193,24 +193,16 @@
 
       <div *ngIf="history.length > 0" class="history-list">
         <div *ngFor="let item of history" class="history-item">
-          <img [src]="item.resultUrl" alt="" class="history-image" />
-
+          <img [src]="item.resultUrl || ''" alt="" class="history-image" />
           <div>
             <p class="history-name">{{ item.filename }}</p>
-
             <p class="history-meta">
               {{ item.model }} · {{ item.date | date:'short' }}
             </p>
           </div>
-
-          <a
-            *ngIf="item.resultUrl"
-            [href]="item.resultUrl"
-            [download]="item.filename"
-            class="history-status"
-          >
-            Скачать
-          </a>
+          <button (click)="downloadHistoryItem(item.id)" class="history-status">
+           Скачать
+          </button>
         </div>
       </div>
     </section>
