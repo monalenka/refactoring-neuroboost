@@ -26,26 +26,32 @@ public class InferenceEngine {
                 throw new IllegalArgumentException("Invalid image file: " + inputPath);
             }
 
-            OrtSession session = modelRegistry.getSession(modelId);
-            String inputName = session.getInputNames().iterator().next();
-            float[] inputData = toNchwFloat(input);
-            long[] shape = new long[]{1, 3, input.getHeight(), input.getWidth()};
+            BufferedImage image = enhance(input, modelId);
+            ImageIO.write(image, "png", outputPath.toFile());
+            return outputPath;
+        } catch (IOException ex) {
+            throw new IllegalStateException("Inference failed", ex);
+        }
+    }
 
-            try (OnnxTensor tensor = OnnxTensor.createTensor(
-                    modelRegistry.getEnvironment(),
-                    FloatBuffer.wrap(inputData),
-                    shape
-            );
-                 OrtSession.Result result = session.run(Collections.singletonMap(inputName, tensor))) {
-                Object value = result.get(0).getValue();
-                if (!(value instanceof float[][][][] output)) {
-                    throw new IllegalStateException("Unexpected ONNX output type: " + value.getClass());
-                }
-                BufferedImage image = fromNchwFloat(output[0]);
-                ImageIO.write(image, "png", outputPath.toFile());
-                return outputPath;
+    public BufferedImage enhance(BufferedImage input, String modelId) {
+        OrtSession session = modelRegistry.getSession(modelId);
+        String inputName = session.getInputNames().iterator().next();
+        float[] inputData = toNchwFloat(input);
+        long[] shape = new long[]{1, 3, input.getHeight(), input.getWidth()};
+
+        try (OnnxTensor tensor = OnnxTensor.createTensor(
+                modelRegistry.getEnvironment(),
+                FloatBuffer.wrap(inputData),
+                shape
+        );
+             OrtSession.Result result = session.run(Collections.singletonMap(inputName, tensor))) {
+            Object value = result.get(0).getValue();
+            if (!(value instanceof float[][][][] output)) {
+                throw new IllegalStateException("Unexpected ONNX output type: " + value.getClass());
             }
-        } catch (IOException | OrtException ex) {
+            return fromNchwFloat(output[0]);
+        } catch (OrtException ex) {
             throw new IllegalStateException("Inference failed", ex);
         }
     }

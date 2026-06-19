@@ -58,6 +58,8 @@ uvicorn main:app --reload --app-dir app
 
 Java/Spring Boot backend for image super-resolution according to the architecture in `docs`.
 
+It uses ONNX Runtime Java and expects ONNX model files in `backend/models_data`.
+
 
 ## Frontend (Angular)
 
@@ -111,6 +113,18 @@ Health and model registry:
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8000/health
 Invoke-RestMethod http://127.0.0.1:8000/models
+```
+
+Synchronous enhancement endpoint, compatible with the current Angular frontend:
+
+```powershell
+Invoke-WebRequest `
+  -Uri "http://127.0.0.1:8000/enhance?model_id=cats-finetuned&outscale=4&max_size=800" `
+  -Method Post `
+  -Form @{
+    file = Get-Item "C:\path\to\cat.png"
+  } `
+  -OutFile "result.png"
 ```
 
 Upload an image for asynchronous processing:
