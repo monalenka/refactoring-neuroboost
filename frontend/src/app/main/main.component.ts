@@ -2,13 +2,14 @@ import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../api.service';
+import { CompareSliderComponent } from '../compare-slider/compare-slider.component';
 
 @Component({
-    selector: 'app-main',
-    standalone: true,
-    imports: [CommonModule, FormsModule],
-    templateUrl: './main.component.html',
-    styleUrls: ['./main.component.css']
+  selector: 'app-main',
+  standalone: true,
+  imports: [CommonModule, FormsModule, CompareSliderComponent],
+  templateUrl: './main.component.html',
+  styleUrls: ['./main.component.css']
 })
 export class MainComponent {
   selectedModel = 'baseline';
@@ -43,17 +44,11 @@ export class MainComponent {
   ) {}
 
   get selectedModelLabel(): string {
-    return (
-      this.models.find(m => m.value === this.selectedModel)?.label ||
-      'Universal'
-    );
+    return this.models.find(m => m.value === this.selectedModel)?.label || 'Universal';
   }
 
   get selectedModelDescription(): string {
-    return (
-      this.models.find(m => m.value === this.selectedModel)?.description ||
-      ''
-    );
+    return this.models.find(m => m.value === this.selectedModel)?.description || '';
   }
 
   toggleModelDropdown(): void {
@@ -76,13 +71,13 @@ export class MainComponent {
 
     this.selectedFile = file;
     this.errorMessage = '';
+    this.resultImageUrl = null;
 
     if (this.selectedImageUrl) {
       URL.revokeObjectURL(this.selectedImageUrl);
     }
 
     this.selectedImageUrl = URL.createObjectURL(file);
-
     this.cdr.detectChanges();
   }
 
@@ -96,15 +91,10 @@ export class MainComponent {
     this.loading = true;
     this.resultImageUrl = null;
     this.errorMessage = '';
-
     this.cdr.detectChanges();
 
     try {
-      const blob = await this.api.enhance(
-        this.selectedFile,
-        this.selectedModel
-      );
-
+      const blob = await this.api.enhance(this.selectedFile, this.selectedModel);
       const url = URL.createObjectURL(blob);
 
       this.resultImageUrl = url;
@@ -129,8 +119,12 @@ export class MainComponent {
     this.history = [];
     this.resultImageUrl = null;
     this.selectedFile = null;
-    this.selectedImageUrl = null;
 
+    if (this.selectedImageUrl) {
+      URL.revokeObjectURL(this.selectedImageUrl);
+    }
+
+    this.selectedImageUrl = null;
     this.cdr.detectChanges();
 
     alert('Выход (заглушка)');

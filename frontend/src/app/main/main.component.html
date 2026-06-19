@@ -30,9 +30,7 @@
     <section class="work-card">
       <div class="section-header">
         <div>
-          <h2 class="section-title">
-            Загрузка изображения
-          </h2>
+          <h2 class="section-title">Загрузка изображения</h2>
 
           <p class="section-description">
             Поддерживаются JPG, PNG и WebP. После загрузки изображение можно
@@ -43,9 +41,7 @@
 
       <div class="form-grid">
         <div class="form-field">
-          <label class="field-label">
-            Модель обработки
-          </label>
+          <label class="field-label">Модель обработки</label>
 
           <div class="custom-select" [class.open]="isModelDropdownOpen">
             <button
@@ -59,9 +55,7 @@
               </span>
 
               <img
-                [src]="isModelDropdownOpen
-                  ? '/icons/alt-arrow-up.svg'
-                  : '/icons/alt-arrow-down.svg'"
+                [src]="isModelDropdownOpen ? '/icons/alt-arrow-up.svg' : '/icons/alt-arrow-down.svg'"
                 alt=""
                 class="custom-select-arrow"
               />
@@ -92,9 +86,7 @@
         </div>
 
         <div class="form-field">
-          <label class="field-label">
-            Изображение
-          </label>
+          <label class="field-label">Изображение</label>
 
           <label class="upload-zone">
             <input
@@ -119,13 +111,8 @@
             />
 
             <div class="selected-file-info">
-              <span class="selected-file-label">
-                Выбранный файл
-              </span>
-
-              <span class="selected-file-name">
-                {{ selectedFile.name }}
-              </span>
+              <span class="selected-file-label">Выбранный файл</span>
+              <span class="selected-file-name">{{ selectedFile.name }}</span>
             </div>
 
             <img
@@ -156,24 +143,28 @@
           {{ errorMessage }}
         </div>
       </div>
+    </section>
 
-      <div *ngIf="resultImageUrl" class="preview-grid">
-        <div class="preview-card">
-          <div class="preview-header">
-            <h3 class="preview-title">
-              Результат
-            </h3>
-          </div>
+    <section
+      *ngIf="resultImageUrl && selectedImageUrl"
+      class="work-card compare-section"
+    >
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Сравнение результата</h2>
 
-          <img
-            [src]="resultImageUrl"
-            alt="Enhanced image"
-            class="preview-image"
-          />
+          <p class="section-description">
+            Передвигайте ползунок, чтобы сравнить исходное и улучшенное изображение.
+          </p>
         </div>
       </div>
 
-      <div *ngIf="resultImageUrl" class="actions result-actions">
+      <app-compare-slider
+        [beforeImageUrl]="selectedImageUrl"
+        [afterImageUrl]="resultImageUrl"
+      ></app-compare-slider>
+
+      <div class="actions result-actions">
         <a
           [href]="resultImageUrl"
           download="enhanced.png"
@@ -188,9 +179,7 @@
     <section class="work-card history-block">
       <div class="section-header">
         <div>
-          <h2 class="history-title">
-            История операций
-          </h2>
+          <h2 class="history-title">История операций</h2>
 
           <p class="section-description">
             Здесь будут отображаться последние обработанные изображения.
@@ -207,9 +196,7 @@
           <img [src]="item.resultUrl" alt="" class="history-image" />
 
           <div>
-            <p class="history-name">
-              {{ item.filename }}
-            </p>
+            <p class="history-name">{{ item.filename }}</p>
 
             <p class="history-meta">
               {{ item.model }} · {{ item.date | date:'short' }}
@@ -219,7 +206,7 @@
           <a
             *ngIf="item.resultUrl"
             [href]="item.resultUrl"
-            download
+            [download]="item.filename"
             class="history-status"
           >
             Скачать
