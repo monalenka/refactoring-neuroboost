@@ -1,0 +1,50 @@
+<div class="auth-page">
+  <a routerLink="/" class="auth-logo">
+    <img src="/icons/cat.svg" alt="" />
+    <span>AI Super Resolution</span>
+  </a>
+
+  <section class="auth-card">
+    <h1>Вход</h1>
+
+    <p>
+      Войдите в аккаунт, чтобы загружать изображения и просматривать историю
+      обработки.
+    </p>
+
+    <form (ngSubmit)="login()" class="auth-form">
+      <label>
+        Email
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="example@mail.com"
+        />
+      </label>
+
+      <label>
+        Пароль
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Введите пароль"
+        />
+      </label>
+
+      <div *ngIf="errorMessage" class="auth-error">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="auth-button">
+        Войти
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Нет аккаунта?
+      <a routerLink="/register">Зарегистрироваться</a>
+    </div>
+  </section>
+</div>

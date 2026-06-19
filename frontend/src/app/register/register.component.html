@@ -1,0 +1,70 @@
+<div class="auth-page">
+  <a routerLink="/" class="auth-logo">
+    <img src="/icons/cat.svg" alt="" />
+    <span>AI Super Resolution</span>
+  </a>
+
+  <section class="auth-card">
+    <h1>Регистрация</h1>
+
+    <p>
+      Создайте аккаунт, чтобы использовать сервис улучшения изображений и
+      сохранять историю операций.
+    </p>
+
+    <form (ngSubmit)="register()" class="auth-form">
+      <label>
+        Имя
+        <input
+          type="text"
+          name="name"
+          [(ngModel)]="name"
+          placeholder="Ваше имя"
+        />
+      </label>
+
+      <label>
+        Email
+        <input
+          type="email"
+          name="email"
+          [(ngModel)]="email"
+          placeholder="example@mail.com"
+        />
+      </label>
+
+      <label>
+        Пароль
+        <input
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Введите пароль"
+        />
+      </label>
+
+      <label>
+        Повторите пароль
+        <input
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Повторите пароль"
+        />
+      </label>
+
+      <div *ngIf="errorMessage" class="auth-error">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="auth-button">
+        Зарегистрироваться
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Уже есть аккаунт?
+      <a routerLink="/login">Войти</a>
+    </div>
+  </section>
+</div>

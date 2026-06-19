@@ -1,0 +1,81 @@
+<div class="landing-page">
+  <header class="landing-header">
+    <div class="landing-logo">
+      <img src="/icons/cat.svg" alt="AI Super Resolution" />
+      <span>AI Super Resolution</span>
+    </div>
+
+    <nav class="landing-nav">
+      <a routerLink="/login" class="nav-link">Войти</a>
+      <a routerLink="/register" class="nav-button">Регистрация</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="landing-hero">
+      <div class="hero-content">
+        <h1>Улучшайте изображения с помощью AI</h1>
+
+        <p>
+          Загружайте изображения котов, сравнивайте результат до и после
+          обработки и скачивайте улучшенную версию.
+        </p>
+      </div>
+    </section>
+
+    <section class="examples-section">
+      <div class="section-header">
+        <div>
+          <h2>Примеры улучшения</h2>
+          <p>
+            Посмотрите, как меняется качество изображения после обработки.
+          </p>
+        </div>
+      </div>
+
+      <div class="cat-example">
+        <button
+          type="button"
+          class="slider-arrow left"
+          (click)="previousExample()"
+        >
+          ‹
+        </button>
+
+        <div class="cat-images">
+          <div class="cat-image-card">
+            <span class="image-label">До</span>
+            <img [src]="activeExample.before" alt="До обработки" />
+          </div>
+
+          <div class="cat-image-card">
+            <span class="image-label">После</span>
+            <img [src]="activeExample.after" alt="После обработки" />
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="slider-arrow right"
+          (click)="nextExample()"
+        >
+          ›
+        </button>
+      </div>
+
+      <div class="example-info">
+        <h3>{{ activeExample.title }}</h3>
+        <p>{{ activeExample.description }}</p>
+      </div>
+
+      <div class="slider-dots">
+        <button
+          *ngFor="let example of examples; let i = index"
+          type="button"
+          [class.active]="activeExampleIndex === i"
+          (click)="selectExample(i)"
+        ></button>
+      </div>
+    </section>
+  </main>
+</div>
