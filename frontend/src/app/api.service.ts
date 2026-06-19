@@ -4,18 +4,36 @@ import { Injectable } from '@angular/core';
 export class ApiService {
     private base = 'http://localhost:8000';
 
-    async enhance(file: File, modelId: string): Promise<Blob> {
+    async upload(file: File, modelId: string): Promise<string> {
         const formData = new FormData();
         formData.append('file', file);
-        const url = `${this.base}/enhance?model_id=${modelId}&outscale=4&max_size=400`;
-        console.log('Sending request to:', url);
+        const url = `${this.base}/upload?model_id=${modelId}`;
+        console.log('Uploading to:', url);
         const response = await fetch(url, { method: 'POST', body: formData });
-        console.log('Response status:', response.status);
         if (!response.ok) {
-            throw new Error(`HTTP error ${response.status}`);
+            const text = await response.text();
+            console.error('Error response:', text);
+            throw new Error(`Upload failed: ${response.status} - ${text}`);
         }
-        const blob = await response.blob();
-        console.log('Blob received, size:', blob.size);
-        return blob;
+        const data = await response.json();
+        return data.taskId;
+    }
+
+    async getStatus(taskId: string): Promise<any> {
+        const url = `${this.base}/status/${taskId}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Status request failed: ${response.status}`);
+        }
+        return await response.json();
+    }
+
+    async download(taskId: string): Promise<Blob> {
+        const url = `${this.base}/download/${taskId}`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            throw new Error(`Download failed: ${response.status}`);
+        }
+        return await response.blob();
     }
 }
