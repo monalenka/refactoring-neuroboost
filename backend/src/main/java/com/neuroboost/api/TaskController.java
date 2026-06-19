@@ -4,32 +4,38 @@ import com.neuroboost.api.dto.TaskResponse;
 import com.neuroboost.api.dto.UploadResponse;
 import com.neuroboost.model.ProcessingTask;
 import com.neuroboost.model.TaskStatus;
+import com.neuroboost.model.User;
 import com.neuroboost.repository.TaskRepository;
+import com.neuroboost.repository.UserRepository;
 import com.neuroboost.service.TaskOrchestrator;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.util.List;
-import java.util.UUID;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 public class TaskController {
+
     private final TaskOrchestrator taskOrchestrator;
     private final TaskRepository taskRepository;
+    private final UserRepository userRepository;
 
-    public TaskController(TaskOrchestrator taskOrchestrator, TaskRepository taskRepository) {
+    public TaskController(TaskOrchestrator taskOrchestrator,
+                          TaskRepository taskRepository,
+                          UserRepository userRepository) {
         this.taskOrchestrator = taskOrchestrator;
         this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -37,7 +43,11 @@ public class TaskController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(name = "model_id", defaultValue = "cats-finetuned") String modelId
     ) {
-        ProcessingTask task = taskOrchestrator.createTask(file, modelId);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = ((UserDetails) auth.getPrincipal()).getUsername();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        ProcessingTask task = taskOrchestrator.createTask(file, modelId, user.getId());
         return new UploadResponse(task.getId(), "/status/" + task.getId());
     }
 
@@ -50,7 +60,12 @@ public class TaskController {
 
     @GetMapping("/history")
     public List<TaskResponse> history(@RequestParam(name = "limit", defaultValue = "20") int limit) {
-        return taskRepository.findRecent(Math.max(1, Math.min(limit, 100))).stream()
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = ((UserDetails) auth.getPrincipal()).getUsername();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return taskRepository.findByUserIdOrderByCreatedAtDesc(user.getId(), Math.min(limit, 100))
+                .stream()
                 .map(TaskResponse::from)
                 .toList();
     }

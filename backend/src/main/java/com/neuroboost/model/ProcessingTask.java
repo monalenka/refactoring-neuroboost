@@ -13,17 +13,27 @@ public class ProcessingTask {
     private TaskStatus status;
     private String error;
     private long durationMs;
+    private UUID userId;
 
-    public ProcessingTask(UUID id, Instant createdAt, String modelId, Path inputPath) {
-        this.id = id;
-        this.createdAt = createdAt;
-        this.modelId = modelId;
-        this.inputPath = inputPath;
-        this.status = TaskStatus.QUEUED;
+    public ProcessingTask(UUID id, Instant createdAt, UUID userId, String modelId, Path inputPath) {
+    this.id = id;
+    this.createdAt = createdAt;
+    this.userId = userId;
+    this.modelId = modelId;
+    this.inputPath = inputPath;
+    this.status = TaskStatus.QUEUED;
     }
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public void setUserId(UUID userId) {
+        this.userId = userId;
     }
 
     public Instant getCreatedAt() {

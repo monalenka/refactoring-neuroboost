@@ -33,21 +33,21 @@ public class TaskOrchestrator {
         this.modelRegistry = modelRegistry;
     }
 
-    public ProcessingTask createTask(MultipartFile file, String modelId) {
-        if (!modelRegistry.hasModel(modelId)) {
-            throw new IllegalArgumentException("Unknown model_id: " + modelId);
-        }
-        imageValidator.validate(file);
-        UUID taskId = UUID.randomUUID();
-        try {
-            Path inputPath = fileStorageService.saveInput(taskId, file);
-            ProcessingTask task = new ProcessingTask(taskId, Instant.now(), modelId, inputPath);
-            taskRepository.save(task);
-            CompletableFuture.runAsync(() -> runInference(task.getId()));
-            return task;
-        } catch (Exception ex) {
-            throw new IllegalStateException("Cannot create task", ex);
-        }
+    public ProcessingTask createTask(MultipartFile file, String modelId, UUID userId) {
+    if (!modelRegistry.hasModel(modelId)) {
+        throw new IllegalArgumentException("Unknown model_id: " + modelId);
+    }
+    imageValidator.validate(file);
+    UUID taskId = UUID.randomUUID();
+    try {
+        Path inputPath = fileStorageService.saveInput(taskId, file);
+        ProcessingTask task = new ProcessingTask(taskId, Instant.now(), userId, modelId, inputPath);
+        taskRepository.save(task);
+        CompletableFuture.runAsync(() -> runInference(task.getId()));
+        return task;
+    } catch (Exception ex) {
+        throw new IllegalStateException("Cannot create task", ex);
+    }
     }
 
     public void runInference(UUID taskId) {

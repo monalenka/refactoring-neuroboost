@@ -31,4 +31,12 @@ public class TaskRepository {
     public void clear() {
         tasks.clear();
     }
+
+    public List<ProcessingTask> findByUserIdOrderByCreatedAtDesc(UUID userId, int limit) {
+        return tasks.values().stream()
+                .filter(t -> t.getUserId().equals(userId))
+                .sorted(Comparator.comparing(ProcessingTask::getCreatedAt).reversed())
+                .limit(limit)
+                .toList();
+    }
 }
