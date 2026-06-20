@@ -1,0 +1,17 @@
+node_modules/
+.angular/
+dist/
+tmp/
+out-tsc/
+*.js.map
+*.js
+*.scss.map
+npm-debug.log
+yarn-error.log
+coverage/
+.env.local
+.env.*.local
+.cache/
+
+.vscode/
+.idea/

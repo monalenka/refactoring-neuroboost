@@ -1,0 +1,44 @@
+<div
+  *ngIf="beforeImageUrl && afterImageUrl"
+  class="compare"
+>
+  <div class="compare-header">
+    <span>Было</span>
+    <span>Стало</span>
+  </div>
+
+  <div class="compare-frame">
+    <img
+      [src]="afterImageUrl"
+      alt="После обработки"
+      class="compare-image"
+    />
+
+    <div
+      class="compare-before"
+      [style.width.%]="sliderValue"
+    >
+      <img
+        [src]="beforeImageUrl"
+        alt="До обработки"
+        class="compare-image"
+      />
+    </div>
+
+    <div
+      class="compare-divider"
+      [style.left.%]="sliderValue"
+    >
+      <span class="compare-handle">↔</span>
+    </div>
+
+    <input
+      type="range"
+      min="0"
+      max="100"
+      [(ngModel)]="sliderValue"
+      class="compare-range"
+      aria-label="Сравнение изображений"
+    />
+  </div>
+</div>

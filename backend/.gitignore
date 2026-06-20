@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+venv/
+.env
+
+target/
+storage/
+temp_uploads/
+*.db
+*.log
+
+models_data/*.pth
+models_data/*.onnx
