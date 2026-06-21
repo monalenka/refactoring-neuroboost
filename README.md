@@ -5,6 +5,11 @@ The repository contains two backend variants:
 - `backend/app`: Python/FastAPI backend using ONNX Runtime.
 - `backend/src`: Java/Spring Boot backend for the target ONNX architecture from `docs`.
 
+For detailed architecture overview, C4 diagrams, and non-functional requirements, see [`docs/README.md`](docs/README.md).
+
+---
+
+
 ## Python ONNX Backend
 
 Use this variant to run the exported `realesrgan_cats_best.onnx` model.
@@ -60,53 +65,26 @@ Java/Spring Boot backend for image super-resolution according to the architectur
 
 It uses ONNX Runtime Java and expects ONNX model files in `backend/models_data`.
 
+The fine-tuned PyTorch checkpoint realesrgan_cats_best.pth must be converted to ONNX before ONNX Runtime inference. The default path expected by the backend is `backend/models_data/realesrgan_cats_best.onnx`.
 
-## Frontend (Angular)
-
-Install dependencies:  
-```
-cd frontend
-npm install
-```
-
-Run dev server:  
-```powershell
-ng serve
-```
-
-Open `http://localhost:4200`. Backend must be running on `http://localhost:8000`.
-
-Build for production: `ng build`
-
-For full stack: start backend first (see above), then `ng serve`.
-
-
-## Requirements
-
-- JDK 17+
-- Maven 3.9+
-- ONNX model files in `backend/models_data`
-
-The fine-tuned PyTorch checkpoint `realesrgan_cats_best.pth` must be converted to ONNX before ONNX Runtime inference. The default path expected by the backend is:
-
-```text
-backend/models_data/realesrgan_cats_best.onnx
-```
-
-## Run
+Build the backend:
 
 ```powershell
 cd backend
-mvn spring-boot:run
+mvn clean package
 ```
 
-The API starts on:
+Run:
 
-```text
-http://127.0.0.1:8000
+```powershell
+java -jar neuroboost-backend-0.1.0.jar
 ```
+The API starts on `http://127.0.0.1:8000`.
 
-## API
+
+### API
+All endpoints except `/auth/**`, `/health` and `/models` require JWT authentication.
+The frontend automatically adds the token in the `Authorization` header.
 
 Health and model registry:
 
@@ -153,7 +131,7 @@ Invoke-WebRequest `
   -OutFile "result.png"
 ```
 
-## Models
+### Models
 
 Model paths are configured in:
 
@@ -165,3 +143,23 @@ Default models:
 
 - `baseline`: `backend/models_data/RealESRGAN_x4plus.onnx`
 - `cats-finetuned`: `backend/models_data/realesrgan_cats_best.onnx`
+
+
+# Frontend (Angular)
+
+Install dependencies:  
+```
+cd frontend
+npm install
+```
+
+Run dev server:  
+```powershell
+ng serve
+```
+
+Open `http://localhost:4200`. Backend must be running on `http://localhost:8000`.
+
+Build for production: `ng build`
+
+For full stack: start backend first (see above), then `ng serve`.
