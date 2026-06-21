@@ -77,7 +77,7 @@ mvn clean package
 Run:
 
 ```powershell
-java -jar neuroboost-backend-0.1.0.jar
+java -jar target/neuroboost-backend-0.1.0.jar
 ```
 The API starts on `http://127.0.0.1:8000`.
 
