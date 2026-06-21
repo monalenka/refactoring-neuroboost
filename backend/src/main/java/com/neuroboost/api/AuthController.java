@@ -47,19 +47,19 @@ public class AuthController {
         String username = body.get("username");
         String password = body.get("password");
         if (username == null || password == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Username and password required"));
+            return ResponseEntity.badRequest().body(Map.of("error", "Имя пользователя и пароль обязательны"));
         }
         if (username.length() < 3 || password.length() < 4) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Username min 3, password min 4"));
+            return ResponseEntity.badRequest().body(Map.of("error", "Имя пользователя должно содержать минимум 3 символа, пароль — минимум 4"));
         }
         if (userRepository.findByUsername(username).isPresent()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Username already exists"));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Пользователь с таким именем уже существует"));
         }
 
         String encodedPassword = passwordEncoder.encode(password);
         User user = new User(username, encodedPassword);
         userRepository.save(user);
-        return ResponseEntity.ok(Map.of("message", "User registered successfully"));
+        return ResponseEntity.ok(Map.of("message", "Пользователь успешно зарегистрирован"));
     }
 
     @PostMapping("/login")
@@ -75,7 +75,7 @@ public class AuthController {
             String token = jwtUtil.generateToken(userDetails.getUsername());
             return ResponseEntity.ok(Map.of("token", token));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid credentials"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Неверное имя пользователя или пароль"));
         }
     }
 }
