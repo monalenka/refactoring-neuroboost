@@ -6,15 +6,12 @@ import com.neuroboost.model.ProcessingTask;
 import com.neuroboost.model.TaskStatus;
 import com.neuroboost.model.User;
 import com.neuroboost.repository.TaskRepository;
-import com.neuroboost.repository.UserRepository;
+import com.neuroboost.service.CurrentUserService;
 import com.neuroboost.service.TaskOrchestrator;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,14 +26,14 @@ public class TaskController {
 
     private final TaskOrchestrator taskOrchestrator;
     private final TaskRepository taskRepository;
-    private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
 
     public TaskController(TaskOrchestrator taskOrchestrator,
                           TaskRepository taskRepository,
-                          UserRepository userRepository) {
+                          CurrentUserService currentUserService) {
         this.taskOrchestrator = taskOrchestrator;
         this.taskRepository = taskRepository;
-        this.userRepository = userRepository;
+        this.currentUserService = currentUserService;
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -44,10 +41,7 @@ public class TaskController {
             @RequestParam("file") MultipartFile file,
             @RequestParam(name = "model_id", defaultValue = "cats-finetuned") String modelId
     ) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = ((UserDetails) auth.getPrincipal()).getUsername();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        User user = currentUserService.currentUser();
         ProcessingTask task = taskOrchestrator.createTask(file, modelId, user.getId());
         return new UploadResponse(task.getId(), "/status/" + task.getId());
     }
@@ -61,10 +55,7 @@ public class TaskController {
 
     @GetMapping("/history")
     public List<TaskResponse> history(@RequestParam(name = "limit", defaultValue = "20") int limit) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = ((UserDetails) auth.getPrincipal()).getUsername();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        User user = currentUserService.currentUser();
         return taskRepository.findByUserIdOrderByCreatedAtDesc(user.getId(), Math.min(limit, 100))
                 .stream()
                 .map(TaskResponse::from)
