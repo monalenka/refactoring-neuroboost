@@ -1,6 +1,7 @@
 package com.neuroboost.api;
 
 import com.neuroboost.config.NeuroboostProperties;
+import com.neuroboost.service.ImageValidator;
 import com.neuroboost.service.InferenceEngine;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -19,13 +20,16 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 public class EnhanceController {
     private final InferenceEngine inferenceEngine;
+    private final ImageValidator imageValidator;
     private final int maxImageSizePx;
 
     public EnhanceController(
             InferenceEngine inferenceEngine,
+            ImageValidator imageValidator,
             NeuroboostProperties properties
     ) {
         this.inferenceEngine = inferenceEngine;
+        this.imageValidator = imageValidator;
         this.maxImageSizePx = properties.getMaxImageSizePx();
     }
 
@@ -39,7 +43,7 @@ public class EnhanceController {
         if (Double.compare(outscale, 4.0d) != 0) {
             throw new IllegalArgumentException("ONNX Real-ESRGAN export supports only fixed outscale=4.");
         }
-        validateEnhanceUpload(file);
+        imageValidator.validate(file);
 
         BufferedImage input = ImageIO.read(file.getInputStream());
         if (input == null) {
@@ -57,17 +61,6 @@ public class EnhanceController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"enhanced.png\"")
                 .header("X-Model-Id", modelId)
                 .body(buffer.toByteArray());
-    }
-
-    private void validateEnhanceUpload(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Image file is required");
-        }
-
-        String contentType = file.getContentType();
-        if (!"image/jpeg".equals(contentType) && !"image/png".equals(contentType)) {
-            throw new IllegalArgumentException("Unsupported image format. Use JPEG or PNG.");
-        }
     }
 
     private BufferedImage resizeToLimit(BufferedImage input, int maxSize) {
