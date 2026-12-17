@@ -2,6 +2,7 @@ package com.neuroboost.api;
 
 import com.neuroboost.api.dto.TaskResponse;
 import com.neuroboost.api.dto.UploadResponse;
+import com.neuroboost.config.SecurityConstants;
 import com.neuroboost.model.ProcessingTask;
 import com.neuroboost.model.TaskStatus;
 import com.neuroboost.model.User;
@@ -21,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = "*")
+@CrossOrigin(origins = SecurityConstants.ALLOWED_ORIGIN, allowCredentials = "true", allowedHeaders = "*")
 public class TaskController {
 
     private final TaskOrchestrator taskOrchestrator;
