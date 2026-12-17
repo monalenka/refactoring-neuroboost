@@ -48,7 +48,7 @@ public class ModelRegistry implements AutoCloseable {
         return sessions.computeIfAbsent(modelId, this::createSession);
     }
 
-    public OrtEnvironment getEnvironment() {
+    OrtEnvironment getEnvironment() {
         return environment;
     }
 
