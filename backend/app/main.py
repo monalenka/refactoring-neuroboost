@@ -40,7 +40,7 @@ def _load_image(contents: bytes) -> Image.Image:
         raise HTTPException(400, "Invalid image file") from exc
 
 
-def _resize_for_test(img: Image.Image, max_size: int) -> Image.Image:
+def _resize_to_limit(img: Image.Image, max_size: int) -> Image.Image:
     if img.width <= max_size and img.height <= max_size:
         return img
 
@@ -112,7 +112,7 @@ async def enhance(
     if not contents:
         raise HTTPException(400, "Empty file")
 
-    img = _resize_for_test(_load_image(contents), max_size)
+    img = _resize_to_limit(_load_image(contents), max_size)
     input_tensor = _preprocess(img)
 
     try:
