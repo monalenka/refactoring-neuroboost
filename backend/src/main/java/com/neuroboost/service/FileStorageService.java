@@ -32,11 +32,11 @@ public class FileStorageService {
         return outputDir().resolve(taskId + ".png");
     }
 
-    public Path inputDir() {
+    private Path inputDir() {
         return storageDir.resolve("input");
     }
 
-    public Path outputDir() {
+    private Path outputDir() {
         return storageDir.resolve("output");
     }
 
