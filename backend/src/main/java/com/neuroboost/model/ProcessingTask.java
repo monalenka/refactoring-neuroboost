@@ -56,6 +56,13 @@ public class ProcessingTask {
         this.outputPath = outputPath;
     }
 
+    public Path getReadyOutputPath() {
+        if (status != TaskStatus.DONE || outputPath == null) {
+            throw new IllegalStateException("Result is not ready");
+        }
+        return outputPath;
+    }
+
     public TaskStatus getStatus() {
         return status;
     }
