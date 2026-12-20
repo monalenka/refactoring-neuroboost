@@ -14,9 +14,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class InferenceEngine {
     private final ModelRegistry modelRegistry;
+    private final ImagePreprocessor imagePreprocessor;
 
-    public InferenceEngine(ModelRegistry modelRegistry) {
+    public InferenceEngine(ModelRegistry modelRegistry, ImagePreprocessor imagePreprocessor) {
         this.modelRegistry = modelRegistry;
+        this.imagePreprocessor = imagePreprocessor;
     }
 
     public Path enhance(Path inputPath, Path outputPath, String modelId) {
@@ -37,7 +39,7 @@ public class InferenceEngine {
     public BufferedImage enhance(BufferedImage input, String modelId) {
         OrtSession session = modelRegistry.getSession(modelId);
         String inputName = session.getInputNames().iterator().next();
-        float[] inputData = toNchwFloat(input);
+        float[] inputData = imagePreprocessor.toNchwFloat(input);
         long[] shape = new long[]{1, 3, input.getHeight(), input.getWidth()};
 
         try (OnnxTensor tensor = OnnxTensor.createTensor(
@@ -50,48 +52,9 @@ public class InferenceEngine {
             if (!(value instanceof float[][][][] output)) {
                 throw new IllegalStateException("Unexpected ONNX output type: " + value.getClass());
             }
-            return fromNchwFloat(output[0]);
+            return imagePreprocessor.fromNchwFloat(output[0]);
         } catch (OrtException ex) {
             throw new IllegalStateException("Inference failed", ex);
         }
-    }
-
-    private float[] toNchwFloat(BufferedImage image) {
-        int width = image.getWidth();
-        int height = image.getHeight();
-        float[] data = new float[3 * width * height];
-        int plane = width * height;
-
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int rgb = image.getRGB(x, y);
-                int offset = y * width + x;
-                data[offset] = ((rgb >> 16) & 0xFF) / 255.0f;
-                data[plane + offset] = ((rgb >> 8) & 0xFF) / 255.0f;
-                data[2 * plane + offset] = (rgb & 0xFF) / 255.0f;
-            }
-        }
-        return data;
-    }
-
-    private BufferedImage fromNchwFloat(float[][][] output) {
-        int height = output[0].length;
-        int width = output[0][0].length;
-        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-
-        for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int r = toByte(output[0][y][x]);
-                int g = toByte(output[1][y][x]);
-                int b = toByte(output[2][y][x]);
-                image.setRGB(x, y, (r << 16) | (g << 8) | b);
-            }
-        }
-        return image;
-    }
-
-    private int toByte(float value) {
-        int scaled = Math.round(Math.max(0.0f, Math.min(1.0f, value)) * 255.0f);
-        return Math.max(0, Math.min(255, scaled));
     }
 }
