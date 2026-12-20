@@ -1,5 +1,6 @@
 package com.neuroboost.api;
 
+import com.neuroboost.api.dto.AuthRequest;
 import com.neuroboost.model.User;
 import com.neuroboost.repository.UserRepository;
 import com.neuroboost.security.JwtUtil;
@@ -43,9 +44,9 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody @Valid Map<String, String> body) {
-        String username = body.get("username");
-        String password = body.get("password");
+    public ResponseEntity<?> register(@RequestBody @Valid AuthRequest body) {
+        String username = body.username();
+        String password = body.password();
         if (username == null || password == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "Имя пользователя и пароль обязательны"));
         }
@@ -63,9 +64,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
-        String username = body.get("username");
-        String password = body.get("password");
+    public ResponseEntity<?> login(@RequestBody AuthRequest body) {
+        String username = body.username();
+        String password = body.password();
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(username, password)
