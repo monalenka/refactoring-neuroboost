@@ -1,6 +1,7 @@
 package com.neuroboost.api;
 
 import com.neuroboost.config.NeuroboostProperties;
+import com.neuroboost.api.dto.EnhanceRequest;
 import com.neuroboost.service.ImagePreprocessor;
 import com.neuroboost.service.ImageValidator;
 import com.neuroboost.service.InferenceEngine;
@@ -37,21 +38,20 @@ public class EnhanceController {
 
     @PostMapping(value = "/enhance", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<byte[]> enhance(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(name = "model_id", defaultValue = "cats-finetuned") String modelId,
+            EnhanceRequest request,
             @RequestParam(name = "outscale", defaultValue = "4") double outscale,
             @RequestParam(name = "max_size", defaultValue = "800") int maxSize
     ) throws IOException {
         if (Double.compare(outscale, 4.0d) != 0) {
             throw new IllegalArgumentException("ONNX Real-ESRGAN export supports only fixed outscale=4.");
         }
-        imageValidator.validate(file);
+        imageValidator.validate(request.file());
 
-        BufferedImage input = readImage(file);
+        BufferedImage input = readImage(request.file());
         BufferedImage resized = imagePreprocessor.resizeToLimit(input, Math.min(maxSize, maxImageSizePx));
-        BufferedImage output = inferenceEngine.enhance(resized, modelId);
+        BufferedImage output = inferenceEngine.enhance(resized, request.modelId());
 
-        return buildResponse(serializePng(output), modelId);
+        return buildResponse(serializePng(output), request.modelId());
     }
 
     private BufferedImage readImage(MultipartFile file) throws IOException {

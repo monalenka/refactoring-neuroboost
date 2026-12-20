@@ -1,5 +1,6 @@
 package com.neuroboost.api;
 
+import com.neuroboost.api.dto.EnhanceRequest;
 import com.neuroboost.api.dto.TaskResponse;
 import com.neuroboost.api.dto.UploadResponse;
 import com.neuroboost.config.SecurityConstants;
@@ -13,7 +14,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -38,12 +38,9 @@ public class TaskController {
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public UploadResponse upload(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(name = "model_id", defaultValue = "cats-finetuned") String modelId
-    ) {
+    public UploadResponse upload(EnhanceRequest request) {
         User user = currentUserService.currentUser();
-        ProcessingTask task = taskOrchestrator.createTask(file, modelId, user.getId());
+        ProcessingTask task = taskOrchestrator.createTask(request.file(), request.modelId(), user.getId());
         return new UploadResponse(task.getId(), "/status/" + task.getId());
     }
 
