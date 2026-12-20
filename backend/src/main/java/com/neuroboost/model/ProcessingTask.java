@@ -71,7 +71,10 @@ public class ProcessingTask {
         this.status = status;
     }
 
-    public String getError() {
+    public String getErrorIfFailed() {
+        if (status != TaskStatus.FAILED) {
+            throw new IllegalStateException("Task is not failed");
+        }
         return error;
     }
 

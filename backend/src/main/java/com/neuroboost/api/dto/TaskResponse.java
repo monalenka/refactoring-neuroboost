@@ -16,13 +16,14 @@ public record TaskResponse(
 ) {
     public static TaskResponse from(ProcessingTask task) {
         String downloadUrl = task.getOutputPath() == null ? null : "/download/" + task.getId();
+        String error = task.getStatus() == TaskStatus.FAILED ? task.getErrorIfFailed() : null;
         return new TaskResponse(
                 task.getId(),
                 task.getCreatedAt(),
                 task.getModelId(),
                 task.getStatus(),
                 downloadUrl,
-                task.getError(),
+                error,
                 task.getDurationMs()
         );
     }
