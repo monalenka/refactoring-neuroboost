@@ -45,22 +45,33 @@ public class EnhanceController {
         }
         imageValidator.validate(file);
 
+        BufferedImage input = readImage(file);
+        BufferedImage resized = resizeToLimit(input, Math.min(maxSize, maxImageSizePx));
+        BufferedImage output = inferenceEngine.enhance(resized, modelId);
+
+        return buildResponse(serializePng(output), modelId);
+    }
+
+    private BufferedImage readImage(MultipartFile file) throws IOException {
         BufferedImage input = ImageIO.read(file.getInputStream());
         if (input == null) {
             throw new IllegalArgumentException("Invalid image file");
         }
+        return input;
+    }
 
-        BufferedImage resized = resizeToLimit(input, Math.min(maxSize, maxImageSizePx));
-        BufferedImage output = inferenceEngine.enhance(resized, modelId);
-
+    private byte[] serializePng(BufferedImage output) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         ImageIO.write(output, "png", buffer);
+        return buffer.toByteArray();
+    }
 
+    private ResponseEntity<byte[]> buildResponse(byte[] bytes, String modelId) {
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_PNG)
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"enhanced.png\"")
                 .header("X-Model-Id", modelId)
-                .body(buffer.toByteArray());
+                .body(bytes);
     }
 
     private BufferedImage resizeToLimit(BufferedImage input, int maxSize) {
