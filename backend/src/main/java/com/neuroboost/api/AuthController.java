@@ -1,6 +1,7 @@
 package com.neuroboost.api;
 
 import com.neuroboost.api.dto.AuthRequest;
+import com.neuroboost.api.dto.AuthResponse;
 import com.neuroboost.model.User;
 import com.neuroboost.repository.UserRepository;
 import com.neuroboost.security.JwtUtil;
@@ -18,8 +19,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -44,27 +43,27 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody @Valid AuthRequest body) {
+    public ResponseEntity<AuthResponse> register(@RequestBody @Valid AuthRequest body) {
         String username = body.username();
         String password = body.password();
         if (username == null || password == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Имя пользователя и пароль обязательны"));
+            return ResponseEntity.badRequest().body(AuthResponse.error("Имя пользователя и пароль обязательны"));
         }
         if (username.length() < 3 || password.length() < 4) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Имя пользователя должно содержать минимум 3 символа, пароль — минимум 4"));
+            return ResponseEntity.badRequest().body(AuthResponse.error("Имя пользователя должно содержать минимум 3 символа, пароль — минимум 4"));
         }
         if (userRepository.findByUsername(username).isPresent()) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Пользователь с таким именем уже существует"));
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(AuthResponse.error("Пользователь с таким именем уже существует"));
         }
 
         String encodedPassword = passwordEncoder.encode(password);
         User user = new User(username, encodedPassword);
         userRepository.save(user);
-        return ResponseEntity.ok(Map.of("message", "Пользователь успешно зарегистрирован"));
+        return ResponseEntity.ok(AuthResponse.message("Пользователь успешно зарегистрирован"));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest body) {
+    public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest body) {
         String username = body.username();
         String password = body.password();
         try {
@@ -74,9 +73,9 @@ public class AuthController {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             UserDetails userDetails = userDetailsService.loadUserByUsername(username);
             String token = jwtUtil.generateToken(userDetails.getUsername());
-            return ResponseEntity.ok(Map.of("token", token));
+            return ResponseEntity.ok(AuthResponse.token(token));
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Неверное имя пользователя или пароль"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(AuthResponse.error("Неверное имя пользователя или пароль"));
         }
     }
 }
